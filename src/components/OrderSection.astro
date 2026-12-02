@@ -1,0 +1,74 @@
+---
+import { Image } from 'astro:assets';
+import flower from '../assets/brand/flower-cream.png';
+import Seal from './Seal.astro';
+import { site, orderMailto } from '../data/site';
+
+interface Props {
+  title?: string;
+  intro?: string;
+}
+const {
+  title = 'Ta première culotte Lunira t’attend.',
+  intro = 'Choisis ton modèle et ta taille, puis écris-nous ou appelle-nous. On te répond personnellement, on t’aide à trouver la bonne taille et on organise la livraison avec toi.',
+} = Astro.props;
+
+const channels = [
+  {
+    label: 'Appeler',
+    value: site.phoneDisplay,
+    href: site.phoneHref,
+    note: 'Pour commander de vive voix',
+    numeric: true,
+  },
+  {
+    label: 'Écrire un e-mail',
+    value: site.email,
+    href: orderMailto(),
+    note: 'Un message prérempli s’ouvre',
+  },
+  {
+    label: 'Messenger',
+    value: `@${site.facebookHandle}`,
+    href: site.messenger,
+    note: 'Réponse sur Facebook',
+    external: true,
+  },
+];
+---
+
+<section id="commander" class="relative scroll-mt-20 overflow-hidden bg-bordeaux text-sand">
+  <Image src={flower} alt="" width={900} class="pointer-events-none absolute -bottom-48 -left-40 w-[620px] opacity-[0.07]" aria-hidden="true" />
+  <div class="relative mx-auto grid max-w-[1440px] gap-16 px-5 py-28 md:px-10 md:py-36 lg:grid-cols-12">
+    <div class="lg:col-span-6">
+      <p class="eyebrow text-sand/60" data-reveal>Commander</p>
+      <h2 class="display mt-8 text-[3.2rem] sm:text-[4.4rem] lg:text-[5.4rem]" data-reveal style="--d:.08s">{title}</h2>
+      <p class="mt-8 max-w-md text-[1.05rem] leading-relaxed text-sand/75" data-reveal style="--d:.16s">{intro}</p>
+      <Seal class="mt-14 hidden w-36 lg:block" />
+    </div>
+
+    <ul class="self-end lg:col-span-5 lg:col-start-8">
+      {
+        channels.map((c, i) => (
+          <li data-reveal style={`--d:${0.1 + i * 0.08}s`}>
+            <a
+              href={c.href}
+              target={c.external ? '_blank' : undefined}
+              rel={c.external ? 'noopener' : undefined}
+              class="group flex items-center justify-between gap-6 border-t border-sand/20 py-8 transition-colors duration-500 last:border-b hover:border-sand/60"
+            >
+              <span>
+                <span class="eyebrow block text-sand/55">{c.label}</span>
+                <span class:list={['mt-3 block break-all leading-tight', c.numeric ? 'font-sans text-[1.7rem] font-light tracking-wide sm:text-[2rem]' : 'display text-[1.9rem] sm:text-[2.3rem]']}>{c.value}</span>
+                <span class="mt-2 block text-xs text-sand/50">{c.note}</span>
+              </span>
+              <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-sand/30 transition-all duration-500 group-hover:bg-sand group-hover:text-bordeaux">
+                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

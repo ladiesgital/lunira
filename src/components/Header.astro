@@ -1,0 +1,145 @@
+---
+import { Image } from 'astro:assets';
+import logoWine from '../assets/brand/logo-wine.png';
+import logoCream from '../assets/brand/logo-cream.png';
+import { nav, site, link } from '../data/site';
+
+interface Props {
+  /** "light" = en-tête clair posé sur un visuel sombre */
+  tone?: 'light' | 'dark';
+}
+const { tone = 'dark' } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+
+<header
+  id="site-header"
+  data-tone={tone}
+  class="group/header fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,color] duration-500"
+>
+  <div class="mx-auto flex h-20 max-w-[1440px] items-center justify-between px-5 md:h-24 md:px-10">
+    <a href={link('/')} class="relative block h-8 w-[118px] md:h-9 md:w-[132px]" aria-label="Lunira, retour à l’accueil">
+      <Image src={logoWine} alt="Lunira" width={264} class="logo-wine absolute inset-0 h-full w-full object-contain" loading="eager" />
+      <Image src={logoCream} alt="" width={264} class="logo-cream absolute inset-0 h-full w-full object-contain" loading="eager" aria-hidden="true" />
+    </a>
+
+    <nav aria-label="Navigation principale" class="hidden items-center gap-10 lg:flex">
+      {
+        nav.map((item) => (
+          <a
+            href={link(item.href)}
+            class:list={['link-line pb-0.5 text-[0.82rem] tracking-wide', { 'font-semibold': link(item.href).replace(/\/$/, '') === path }]}
+            aria-current={link(item.href).replace(/\/$/, '') === path ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <a href={link('/#commander')} class="hidden rounded-full border border-current/25 px-5 py-2.5 text-[0.72rem] font-semibold uppercase tracking-[0.18em] transition-colors duration-500 hover:border-current sm:inline-flex">
+        Commander
+      </a>
+      <button
+        id="menu-toggle"
+        type="button"
+        class="relative flex h-11 w-11 items-center justify-center lg:hidden"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label="Ouvrir le menu"
+      >
+        <span class="bar absolute h-px w-6 -translate-y-1 bg-current transition-transform duration-500"></span>
+        <span class="bar absolute h-px w-6 translate-y-1 bg-current transition-transform duration-500"></span>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="pointer-events-none fixed inset-0 top-20 bg-wine text-sand opacity-0 transition-opacity duration-500 lg:hidden" hidden>
+    <nav aria-label="Navigation mobile" class="flex h-full flex-col justify-between px-6 pb-10 pt-10">
+      <ul class="space-y-2">
+        {
+          nav.map((item) => (
+            <li>
+              <a href={link(item.href)} class="display block py-2 text-5xl">
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="space-y-6">
+        <a href={link('/#commander')} class="btn-sand w-full">Commander ma culotte</a>
+        <div class="flex justify-between text-sm text-sand/70">
+          <a href={site.phoneHref}>{site.phoneDisplay}</a>
+          <a href={site.facebook} target="_blank" rel="noopener">Facebook</a>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<style>
+  #site-header {
+    color: var(--color-wine);
+  }
+  #site-header .logo-cream {
+    opacity: 0;
+  }
+  #site-header .logo-cream,
+  #site-header .logo-wine {
+    transition: opacity 0.5s;
+  }
+  #site-header[data-tone='light']:not(.is-scrolled):not(.menu-open) {
+    color: var(--color-sand);
+  }
+  #site-header[data-tone='light']:not(.is-scrolled):not(.menu-open) .logo-cream,
+  #site-header.menu-open .logo-cream {
+    opacity: 1;
+  }
+  #site-header[data-tone='light']:not(.is-scrolled):not(.menu-open) .logo-wine,
+  #site-header.menu-open .logo-wine {
+    opacity: 0;
+  }
+  #site-header.is-scrolled {
+    background: color-mix(in srgb, var(--color-ivory) 88%, transparent);
+    backdrop-filter: saturate(1.4) blur(18px);
+    -webkit-backdrop-filter: saturate(1.4) blur(18px);
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--color-wine) 10%, transparent);
+  }
+  #site-header.menu-open {
+    background: var(--color-wine);
+    color: var(--color-sand);
+  }
+  #site-header.menu-open #mobile-menu {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  #site-header.menu-open .bar:first-child {
+    transform: rotate(45deg);
+  }
+  #site-header.menu-open .bar:last-child {
+    transform: rotate(-45deg);
+  }
+</style>
+
+<script>
+  const header = document.getElementById('site-header')!;
+  const toggle = document.getElementById('menu-toggle')!;
+  const menu = document.getElementById('mobile-menu')!;
+
+  const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 24);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  const setOpen = (open: boolean) => {
+    if (open) menu.hidden = false;
+    requestAnimationFrame(() => header.classList.toggle('menu-open', open));
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+    document.body.style.overflow = open ? 'hidden' : '';
+    if (!open) setTimeout(() => (menu.hidden = true), 500);
+  };
+  toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+  menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+</script>

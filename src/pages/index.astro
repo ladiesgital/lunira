@@ -1,0 +1,345 @@
+---
+import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import ProductCard from '../components/ProductCard.astro';
+import OrderSection from '../components/OrderSection.astro';
+import Seal from '../components/Seal.astro';
+import { products } from '../data/products';
+import { site, link } from '../data/site';
+
+import heroImg from '../assets/photos/cycelia-portrait.png';
+import flatlay from '../assets/photos/cycelia-flatlay.png';
+import ensemble from '../assets/photos/lunira-ensemble.jpg';
+import rituel from '../assets/photos/cycelia-rituel.png';
+import lecture from '../assets/photos/nyara-lecture.jpg';
+import flowerWine from '../assets/brand/flower-wine.png';
+import flowerCream from '../assets/brand/flower-cream.png';
+import logoVertical from '../assets/brand/logo-vertical-wine.png';
+
+const layers = [
+  { n: '01', title: 'Douce', text: 'Au contact de ta peau, une matière tendre qui reste sèche. Tu sens une culotte. Rien d’autre.' },
+  { n: '02', title: 'Absorbante', text: 'Un cœur absorbant intégré capte le flux au fil des heures, sans épaisseur visible sous tes vêtements.' },
+  { n: '03', title: 'Protectrice', text: 'Une barrière anti-fuite respirante. Rien ne traverse, l’air circule.' },
+];
+
+const pillars = [
+  { word: 'Confort.', text: 'Pas de frottement. Pas de bruit. Pas de plastique. Juste une culotte, douce comme celles que tu aimes.' },
+  { word: 'Confiance.', text: 'Une protection qui tient sa promesse, au bureau, en voiture, en réunion, toute la journée.' },
+  { word: 'Liberté.', text: 'Bouge, travaille, danse, dors. Tes règles ne décident plus de ton emploi du temps.' },
+];
+
+const ritual = [
+  { step: 'Rincer', text: 'À l’eau froide, juste après l’avoir portée, jusqu’à ce que l’eau soit claire.' },
+  { step: 'Laver', text: 'À la main ou en machine à 30 °C, sans adoucissant, idéalement dans un filet.' },
+  { step: 'Sécher', text: 'À l’air libre, à l’ombre. Jamais sur un radiateur ni au sèche-linge.' },
+];
+
+const faq = [
+  {
+    q: 'Qu’est-ce qu’une culotte menstruelle ?',
+    a: 'C’est une culotte qui remplace la serviette ou le tampon. Elle intègre plusieurs couches invisibles qui absorbent le flux et le retiennent, tout en gardant ta peau au sec. On la porte, on la lave, on la reporte.',
+  },
+  {
+    q: 'Combien de temps peut-on la porter ?',
+    a: 'Cela dépend de ton flux. Cycélia et Moonya accompagnent les flux légers à moyens, le temps d’une journée active. Nyara est pensée pour les flux abondants et pour la nuit. Les premiers cycles, écoute ton corps et change-la dès que tu en ressens le besoin.',
+  },
+  {
+    q: 'Est-ce que c’est hygiénique ? Est-ce que ça sent ?',
+    a: 'Oui, c’est hygiénique. Les couches techniques gardent la peau au sec et limitent les odeurs. Comme tout sous-vêtement, elle se rince et se lave après chaque utilisation.',
+  },
+  {
+    q: 'Combien de culottes faut-il pour un cycle ?',
+    a: 'La plupart des femmes en ont trois à cinq : une que l’on porte, une qui sèche, une d’avance. Beaucoup associent un modèle de jour et un modèle de nuit.',
+  },
+  {
+    q: 'Quelle taille choisir ?',
+    a: 'Prends ta taille de culotte habituelle. Tu hésites entre deux ? Appelle-nous ou écris-nous : on prend le temps de te conseiller avant chaque commande.',
+  },
+  {
+    q: 'Comment commander et être livrée ?',
+    a: `Par téléphone au ${site.phoneDisplay}, par e-mail à ${site.email} ou sur notre page Facebook @${site.facebookHandle}. Nous confirmons ta commande avec toi et convenons ensemble de la livraison.`,
+  },
+];
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+
+<Layout
+  title="Lunira — Culotte menstruelle à Madagascar · Tout ira mieux"
+  description="Lunira, la culotte menstruelle pensée à Madagascar. Douce, absorbante, lavable et réutilisable. Découvre Cycélia, Moonya et Nyara, et commande ta culotte dès aujourd’hui."
+  jsonLd={[faqLd]}
+>
+  <!-- HERO -->
+  <section class="relative overflow-hidden bg-cream">
+    <Image src={flowerWine} alt="" width={900} class="pointer-events-none absolute -left-48 top-24 w-[640px] opacity-[0.05]" aria-hidden="true" loading="eager" />
+    <div class="relative mx-auto grid min-h-[100svh] max-w-[1440px] items-center gap-12 px-5 pb-16 pt-32 md:px-10 lg:grid-cols-12 lg:gap-6 lg:pb-20 lg:pt-36">
+      <div class="lg:col-span-6 lg:pr-10">
+        <h1>
+          <span class="eyebrow block text-bordeaux rise">La culotte menstruelle Lunira</span>{" "}
+          <span class="display mt-8 block text-[4.6rem] text-wine sm:text-[6.5rem] xl:text-[8.6rem] rise"  style="--d:.1s">
+            Tout ira <br /><span class="pl-[0.6em]">mieux.</span>
+          </span>
+        </h1>
+        <p class="mt-10 max-w-[30rem] text-lg leading-relaxed text-ink/75 md:text-xl rise"  style="--d:.2s">
+          Une culotte douce comme une seconde peau, qui absorbe tes règles du matin jusqu’au soir. Pas de serviette. Pas d’inquiétude. Juste toi, à l’aise.
+        </p>
+        <div class="mt-12 flex flex-wrap items-center gap-4 rise"  style="--d:.3s">
+          <a href="#commander" class="btn-primary">
+            Commander ma culotte
+            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </a>
+          <a href={link('/collection')} class="btn-ghost text-wine">Voir la collection</a>
+        </div>
+      </div>
+
+      <div class="relative lg:col-span-6 rise"  style="--d:.15s">
+        <div class="relative ml-auto aspect-[4/5] w-full max-w-[560px] overflow-hidden rounded-t-[999px] rounded-b-[6px]">
+          <Image
+            src={heroImg}
+            alt="Femme souriante portant la culotte menstruelle Lunira Cycélia dans une chambre baignée de lumière"
+            widths={[560, 840, 1024]}
+            sizes="(min-width: 1024px) 560px, 92vw"
+            class="h-full w-full object-cover"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </div>
+        <div class="absolute -bottom-6 left-0 w-32 rounded-full bg-wine p-3 sm:w-40 lg:-left-6 lg:bottom-16">
+          <Seal />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MANIFESTE -->
+  <section class="bg-wine text-sand" aria-labelledby="manifeste">
+    <div class="mx-auto max-w-[1180px] px-5 py-32 md:px-10 md:py-48">
+      <h2 id="manifeste" class="sr-only">Notre manifeste</h2>
+      <p class="display text-[2.4rem] leading-[1.08] sm:text-[3.4rem] lg:text-[4.4rem]">
+        <span class="block" data-reveal>Chaque mois, pendant près</span>
+        <span class="block" data-reveal style="--d:.08s">de quarante ans de notre vie,</span>
+        <span class="block text-sand/40" data-reveal style="--d:.16s">on nous demande de faire</span>
+        <span class="block text-sand/40" data-reveal style="--d:.24s">comme si de rien n’était.</span>
+      </p>
+      <div class="mt-20 grid gap-10 md:grid-cols-12" data-reveal style="--d:.1s">
+        <p class="text-lg leading-relaxed text-sand/75 md:col-span-6 md:col-start-7 md:text-xl">
+          Lunira est née d’une idée simple. Et si, pour une fois, c’était à la culotte de s’adapter à nous&nbsp;? Pas l’inverse.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMMENT ÇA MARCHE -->
+  <section class="bg-ivory" aria-labelledby="fonctionnement">
+    <div class="mx-auto grid max-w-[1440px] gap-16 px-5 py-28 md:px-10 md:py-40 lg:grid-cols-12 lg:gap-10">
+      <div class="lg:col-span-5">
+        <div class="overflow-hidden rounded-[6px]" data-reveal>
+          <Image src={flatlay} alt="Culotte menstruelle Lunira posée sur un plaid en laine, bougie et branches d’eucalyptus" widths={[600, 900, 1200]} sizes="(min-width: 1024px) 40vw, 92vw" class="aspect-[4/5] w-full object-cover" />
+        </div>
+      </div>
+      <div class="flex flex-col justify-center lg:col-span-6 lg:col-start-7">
+        <p class="eyebrow text-bordeaux" data-reveal>Comment ça marche</p>
+        <h2 id="fonctionnement" class="display mt-8 text-[3rem] text-wine sm:text-[4rem] lg:text-[4.8rem]" data-reveal style="--d:.08s">
+          Trois couches.<br />Zéro compromis.
+        </h2>
+        <ol class="mt-16 space-y-0">
+          {
+            layers.map((l, i) => (
+              <li class="grid grid-cols-[3.5rem_1fr] gap-4 border-t border-wine/15 py-8 sm:grid-cols-[5rem_1fr]" data-reveal style={`--d:${0.1 + i * 0.08}s`}>
+                <span class="display text-2xl text-bordeaux/60">{l.n}</span>
+                <div>
+                  <h3 class="text-lg font-semibold text-wine">{l.title}</h3>
+                  <p class="mt-2 max-w-md leading-relaxed text-ink/70">{l.text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="display mt-10 text-2xl text-wine/80 sm:text-3xl" data-reveal>
+          Tu la portes. Tu la rinces. Tu la laves.<br />Et tu recommences, cycle après cycle.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- COLLECTION -->
+  <section class="bg-cream" aria-labelledby="collection-titre">
+    <div class="mx-auto max-w-[1440px] px-5 py-28 md:px-10 md:py-40">
+      <div class="flex flex-col justify-between gap-10 md:flex-row md:items-end">
+        <div>
+          <p class="eyebrow text-bordeaux" data-reveal>La collection</p>
+          <h2 id="collection-titre" class="display mt-8 text-[3rem] text-wine sm:text-[4rem] lg:text-[4.8rem]" data-reveal style="--d:.08s">
+            Trois modèles.<br />Un pour chaque moment.
+          </h2>
+        </div>
+        <a href={link('/collection')} class="link-line self-start pb-1 text-sm font-semibold uppercase tracking-[0.18em] text-wine md:self-end" data-reveal>
+          Découvrir la collection
+        </a>
+      </div>
+      <div class="mt-20 grid gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
+        {products.map((p, i) => <ProductCard product={p} index={i} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- CONFORT CONFIANCE LIBERTÉ -->
+  <section class="relative overflow-hidden bg-olive text-ivory" aria-labelledby="promesse">
+    <Image src={flowerCream} alt="" width={900} class="pointer-events-none absolute -right-40 top-10 w-[620px] opacity-[0.08]" aria-hidden="true" />
+    <div class="relative mx-auto grid max-w-[1440px] gap-16 px-5 py-28 md:px-10 md:py-40 lg:grid-cols-12 lg:gap-10">
+      <div class="lg:col-span-5">
+        <div class="overflow-hidden rounded-t-[999px] rounded-b-[6px]" data-reveal>
+          <Image src={ensemble} alt="Trois amies souriantes portant les culottes menstruelles Lunira" widths={[600, 768]} sizes="(min-width: 1024px) 40vw, 92vw" class="aspect-[3/4] w-full object-cover object-top" />
+        </div>
+      </div>
+      <div class="flex flex-col justify-center lg:col-span-6 lg:col-start-7">
+        <p class="eyebrow text-sand" data-reveal>Notre promesse</p>
+        <h2 id="promesse" class="display mt-8 text-[2.8rem] sm:text-[3.8rem] lg:text-[4.4rem]" data-reveal style="--d:.08s">
+          La liberté, c’est aussi dans ta culotte.
+        </h2>
+        <dl class="mt-16 space-y-12">
+          {
+            pillars.map((p, i) => (
+              <div data-reveal style={`--d:${0.1 + i * 0.08}s`}>
+                <dt class="display text-4xl text-sand sm:text-5xl">{p.word}</dt>
+                <dd class="mt-3 max-w-md leading-relaxed text-ivory/80">{p.text}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- HISTOIRE -->
+  <section id="histoire" class="scroll-mt-20 bg-ivory" aria-labelledby="histoire-titre">
+    <div class="mx-auto max-w-[1440px] px-5 py-28 md:px-10 md:py-40">
+      <div class="grid gap-16 lg:grid-cols-12 lg:gap-10">
+        <div class="lg:col-span-5">
+          <div class="lg:sticky lg:top-32">
+            <p class="eyebrow text-bordeaux" data-reveal>Notre histoire</p>
+            <h2 id="histoire-titre" class="display mt-8 text-[3rem] text-wine sm:text-[4rem] lg:text-[4.6rem]" data-reveal style="--d:.08s">
+              Il était temps que le confort arrive jusqu’ici.
+            </h2>
+            <Image src={logoVertical} alt="" width={240} class="mt-16 hidden w-24 opacity-90 lg:block" aria-hidden="true" />
+          </div>
+        </div>
+
+        <div class="space-y-8 text-[1.08rem] leading-[1.85] text-ink/80 lg:col-span-6 lg:col-start-7 md:text-[1.15rem]">
+          <p class="display text-[2rem] leading-snug text-wine sm:text-[2.4rem]" data-reveal>
+            Je m’appelle Josceline. Et comme toi, je connais ces jours-là.
+          </p>
+          <p data-reveal>
+            Je dirige deux entreprises à Madagascar, <strong class="font-semibold text-wine">Ladies’Gital</strong> et <strong class="font-semibold text-wine">Tropi’Com</strong>. Des journées pleines, des rendez-vous qui s’enchaînent, des décisions à prendre. Et, quelques jours par mois, cette petite voix qui ne te quitte pas&nbsp;: <em>est-ce que ça tient&nbsp;?</em>
+          </p>
+          <p data-reveal>
+            Pendant des années, j’ai fait avec. Les serviettes à changer entre deux réunions. La jupe claire qu’on laisse au placard. Les nuits où l’on dort à moitié.
+          </p>
+          <p data-reveal>
+            Puis, alors que je vivais à l’étranger, j’ai découvert la culotte menstruelle. Je l’ai essayée une fois. Je ne suis jamais revenue en arrière. <strong class="font-semibold text-wine">Cela fait quatre ans.</strong>
+          </p>
+
+          <figure class="my-14 overflow-hidden rounded-[6px]" data-reveal>
+            <Image src={lecture} alt="Femme détendue allongée sur son lit avec un livre, en culotte menstruelle Lunira" widths={[700, 1104]} sizes="(min-width: 1024px) 45vw, 92vw" class="aspect-[16/11] w-full object-cover" />
+          </figure>
+
+          <p data-reveal>
+            De retour au pays, j’ai regardé autour de moi. Mes amies, mes collaboratrices, mes cousines&nbsp;: aucune n’en portait. La plupart n’en avaient jamais entendu parler.
+          </p>
+          <p data-reveal>
+            Alors j’ai créé Lunira. Une marque malgache, pensée pour nos corps, notre climat et nos journées. Pour que chaque femme d’ici puisse enfin vivre ses règles avec la même sérénité que le reste du mois.
+          </p>
+          <p class="display text-[2rem] leading-snug text-wine sm:text-[2.4rem]" data-reveal>
+            Le confort n’est pas un luxe. C’est un droit. Et il était temps.
+          </p>
+          <footer class="flex items-center gap-5 border-t border-wine/15 pt-8" data-reveal>
+            <span class="h-px w-10 bg-bordeaux"></span>
+            <span>
+              <span class="display block text-2xl text-wine">{site.founder}</span>
+              <span class="mt-1 block text-sm text-ink/55">Fondatrice de Lunira</span>
+            </span>
+          </footer>
+        </div>
+      </div>
+
+      <dl class="mt-28 grid gap-px overflow-hidden rounded-[6px] bg-wine/10 sm:grid-cols-3">
+        {
+          [
+            { k: '4 ans', v: 'à porter la culotte menstruelle au quotidien' },
+            { k: '2 entreprises', v: 'dirigées sans que les règles ne dictent le rythme' },
+            { k: '1 conviction', v: 'les femmes de Madagascar méritent ce confort' },
+          ].map((s, i) => (
+            <div class="bg-ivory p-10" data-reveal style={`--d:${i * 0.08}s`}>
+              <dt class="display text-5xl text-bordeaux">{s.k}</dt>
+              <dd class="mt-4 max-w-[16rem] text-sm leading-relaxed text-ink/65">{s.v}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <!-- RITUEL -->
+  <section class="bg-sand" aria-labelledby="rituel-titre">
+    <div class="mx-auto grid max-w-[1440px] gap-16 px-5 py-28 md:px-10 md:py-40 lg:grid-cols-12 lg:gap-10">
+      <div class="flex flex-col justify-center lg:col-span-6">
+        <p class="eyebrow text-bordeaux" data-reveal>Le rituel</p>
+        <h2 id="rituel-titre" class="display mt-8 text-[3rem] text-wine sm:text-[4rem] lg:text-[4.6rem]" data-reveal style="--d:.08s">
+          Prends-en soin.<br />Elle te le rendra.
+        </h2>
+        <ol class="mt-14 grid gap-10 sm:grid-cols-3">
+          {
+            ritual.map((r, i) => (
+              <li data-reveal style={`--d:${0.1 + i * 0.08}s`}>
+                <span class="flex h-10 w-10 items-center justify-center rounded-full border border-wine/30 text-sm font-semibold text-wine">{i + 1}</span>
+                <h3 class="display mt-6 text-3xl text-wine">{r.step}</h3>
+                <p class="mt-3 text-sm leading-relaxed text-ink/70">{r.text}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+      <div class="lg:col-span-5 lg:col-start-8">
+        <div class="overflow-hidden rounded-[6px]" data-reveal>
+          <Image src={rituel} alt="Culotte menstruelle Lunira pliée sur un linge en lin, à côté d’une bougie" widths={[600, 900]} sizes="(min-width: 1024px) 40vw, 92vw" class="aspect-[4/5] w-full object-cover" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="questions" class="scroll-mt-20 bg-ivory" aria-labelledby="faq-titre">
+    <div class="mx-auto grid max-w-[1440px] gap-16 px-5 py-28 md:px-10 md:py-40 lg:grid-cols-12 lg:gap-10">
+      <div class="lg:col-span-4">
+        <p class="eyebrow text-bordeaux" data-reveal>Questions</p>
+        <h2 id="faq-titre" class="display mt-8 text-[3rem] text-wine sm:text-[4rem]" data-reveal style="--d:.08s">
+          Tout ce que tu veux savoir.
+        </h2>
+        <p class="mt-8 max-w-xs leading-relaxed text-ink/65" data-reveal style="--d:.16s">
+          Une autre question&nbsp;? Appelle-nous au <a href={site.phoneHref} class="link-line font-semibold text-wine">{site.phoneDisplay}</a>. On adore en parler.
+        </p>
+      </div>
+      <div class="lg:col-span-7 lg:col-start-6">
+        {
+          faq.map((f, i) => (
+            <details class="group border-t border-wine/15 last:border-b" data-reveal style={`--d:${i * 0.05}s`}>
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-7 text-left text-lg font-medium text-wine md:text-xl [&::-webkit-details-marker]:hidden">
+                {f.q}
+                <span class="relative h-4 w-4 shrink-0" aria-hidden="true">
+                  <span class="absolute left-0 top-1/2 h-px w-4 bg-current" />
+                  <span class="absolute left-1/2 top-0 h-4 w-px bg-current transition-transform duration-500 group-open:rotate-90" />
+                </span>
+              </summary>
+              <p class="max-w-2xl pb-8 leading-relaxed text-ink/70">{f.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <OrderSection />
+</Layout>

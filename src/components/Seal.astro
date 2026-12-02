@@ -1,0 +1,25 @@
+---
+import { Image } from 'astro:assets';
+import moonCream from '../assets/brand/moon-cream.png';
+import moonWine from '../assets/brand/moon-wine.png';
+
+interface Props {
+  tone?: 'cream' | 'wine';
+  class?: string;
+  text?: string;
+}
+const { tone = 'cream', class: className = '', text = 'Tout ira mieux · Lunira · Tout ira mieux · Lunira · ' } = Astro.props;
+const id = `seal-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<div class:list={['relative aspect-square', className]} aria-hidden="true">
+  <svg viewBox="0 0 200 200" class:list={['spin-slow absolute inset-0 h-full w-full', tone === 'cream' ? 'text-sand' : 'text-wine']}>
+    <defs>
+      <path id={id} d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0" />
+    </defs>
+    <text fill="currentColor" style="font-size:12.5px;text-transform:uppercase;font-family:var(--font-sans);font-weight:600">
+      <textPath href={`#${id}`} textLength="500" lengthAdjust="spacing">{text}</textPath>
+    </text>
+  </svg>
+  <Image src={tone === 'cream' ? moonCream : moonWine} alt="" width={200} class="absolute left-1/2 top-1/2 w-[34%] -translate-x-1/2 -translate-y-1/2" />
+</div>

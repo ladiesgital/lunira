@@ -1,0 +1,53 @@
+---
+import { Image } from 'astro:assets';
+import type { Product } from '../data/products';
+import { formatPrice, link } from '../data/site';
+
+interface Props {
+  product: Product;
+  index?: number;
+  eager?: boolean;
+}
+const { product, index = 0, eager = false } = Astro.props;
+const [main, alt] = product.images;
+---
+
+<article class="group" data-reveal style={`--d:${index * 0.12}s`} data-flow={product.flow}>
+  <a href={link(`/collection/${product.slug}`)} class="block" aria-label={`${product.name}, ${product.type} ${product.flowLabel}, ${formatPrice(product.price)}`}>
+    <div class="relative aspect-[4/5] overflow-hidden rounded-[6px] bg-cream">
+      <Image
+        src={main.src}
+        alt={main.alt}
+        widths={[480, 720, 960]}
+        sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
+        class="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.6s] ease-[var(--ease-soft)] group-hover:scale-[1.04]"
+        loading={eager ? 'eager' : 'lazy'}
+      />
+      {
+        alt && (
+          <Image
+            src={alt.src}
+            alt=""
+            widths={[480, 720, 960]}
+            sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
+            class="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700 group-hover:opacity-100"
+            loading="lazy"
+          />
+        )
+      }
+      <span class="absolute left-4 top-4 rounded-[3px] bg-ivory/95 px-3.5 py-2 text-[0.66rem] font-semibold uppercase tracking-[0.2em] text-wine">
+        {product.flowLabel}
+      </span>
+      <span class="absolute bottom-4 right-4 flex h-11 w-11 translate-y-2 items-center justify-center rounded-full bg-ivory text-wine opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
+        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      </span>
+    </div>
+    <div class="mt-6 flex items-start justify-between gap-4">
+      <div>
+        <h3 class="display text-[2rem] text-wine">{product.name}</h3>
+        <p class="mt-2 text-sm text-ink/60">{product.type} · {product.flowLabel}</p>
+      </div>
+      <p class="pt-2 text-[0.95rem] font-medium tabular-nums text-wine">{formatPrice(product.price)}</p>
+    </div>
+  </a>
+</article>

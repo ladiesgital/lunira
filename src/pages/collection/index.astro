@@ -1,0 +1,139 @@
+---
+import { Image } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import OrderSection from '../../components/OrderSection.astro';
+import { products } from '../../data/products';
+import { formatPrice, link } from '../../data/site';
+import cover from '../../assets/photos/cycelia-nuage.jpg';
+import moon from '../../assets/brand/moon-wine.png';
+
+const filters = [
+  { id: 'all', label: 'Tous les modèles' },
+  { id: 'leger', label: 'Léger à moyen' },
+  { id: 'abondant', label: 'Abondant et nuit' },
+];
+
+const itemList = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Collection de culottes menstruelles Lunira',
+  itemListElement: products.map((p, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    url: new URL(link(`/collection/${p.slug}`), Astro.site).toString(),
+    name: `${p.name} — ${p.type} ${p.flowLabel}`,
+  })),
+};
+const breadcrumb = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Accueil', item: new URL(link('/'), Astro.site).toString() },
+    { '@type': 'ListItem', position: 2, name: 'Collection', item: new URL(link('/collection'), Astro.site).toString() },
+  ],
+};
+---
+
+<Layout
+  title="Collection — Culottes menstruelles Lunira · Cycélia, Moonya, Nyara"
+  description="Découvre la collection de culottes menstruelles Lunira : Cycélia et Moonya pour les flux légers à moyens, Nyara pour les flux abondants et la nuit. À partir de Ar 45 000, livrées à Madagascar."
+  image={cover}
+  jsonLd={[itemList, breadcrumb]}
+>
+  <section class="bg-cream">
+    <div class="mx-auto grid max-w-[1440px] gap-12 px-5 pb-20 pt-36 md:px-10 md:pb-28 md:pt-44 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <nav aria-label="Fil d’Ariane" class="text-xs text-ink/50 rise" >
+          <a href={link('/')} class="link-line">Accueil</a> <span class="mx-2">/</span> <span aria-current="page">Collection</span>
+        </nav>
+        <h1 class="display mt-10 text-[4rem] text-wine sm:text-[5.6rem] xl:text-[7rem] rise"  style="--d:.08s">
+          La collection.
+        </h1>
+        <p class="mt-8 max-w-xl text-lg leading-relaxed text-ink/70 md:text-xl rise"  style="--d:.16s">
+          Trois culottes menstruelles, trois façons de traverser ton cycle. Choisis selon ton flux, ton style, ton moment. Ou ne choisis pas, et prends les trois.
+        </p>
+      </div>
+      <div class="hidden items-end justify-end lg:col-span-4 lg:col-start-9 lg:flex rise"  style="--d:.2s">
+        <Image src={moon} alt="" width={240} class="w-28 opacity-80" aria-hidden="true" />
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-ivory" aria-label="Modèles">
+    <div class="mx-auto max-w-[1440px] px-5 py-16 md:px-10 md:py-24">
+      <div class="flex flex-wrap gap-3" role="group" aria-label="Filtrer par flux" data-reveal>
+        {
+          filters.map((f, i) => (
+            <button
+              type="button"
+              data-filter={f.id}
+              aria-pressed={i === 0 ? 'true' : 'false'}
+              class="rounded-full border border-wine/20 px-5 py-2.5 text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-wine transition-colors duration-500 hover:border-wine aria-pressed:border-wine aria-pressed:bg-wine aria-pressed:text-sand"
+            >
+              {f.label}
+            </button>
+          ))
+        }
+      </div>
+
+      <div id="grid" class="mt-14 grid gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
+        {products.map((p, i) => <ProductCard product={p} index={i} eager={i < 3} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- GUIDE -->
+  <section class="bg-ivory" aria-labelledby="guide-titre">
+    <div class="mx-auto max-w-[1440px] px-5 pb-28 md:px-10 md:pb-40">
+      <div class="rounded-[6px] bg-cream px-6 py-16 md:px-16 md:py-20">
+        <p class="eyebrow text-bordeaux" data-reveal>Le guide</p>
+        <h2 id="guide-titre" class="display mt-6 text-[2.6rem] text-wine sm:text-[3.4rem]" data-reveal style="--d:.08s">Quelle Lunira pour toi&nbsp;?</h2>
+        <div class="mt-14 overflow-x-auto">
+          <table class="w-full min-w-[640px] text-left text-sm">
+            <thead>
+              <tr class="border-b border-wine/15 text-ink/50">
+                <th scope="col" class="py-4 pr-6 font-medium">Modèle</th>
+                <th scope="col" class="py-4 pr-6 font-medium">Flux</th>
+                <th scope="col" class="py-4 pr-6 font-medium">Coupe</th>
+                <th scope="col" class="py-4 pr-6 font-medium">Idéale pour</th>
+                <th scope="col" class="py-4 text-right font-medium">Prix</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                products.map((p) => (
+                  <tr class="border-b border-wine/10 align-top">
+                    <th scope="row" class="py-6 pr-6">
+                      <a href={link(`/collection/${p.slug}`)} class="display link-line text-2xl font-normal text-wine">{p.name}</a>
+                    </th>
+                    <td class="py-6 pr-6 text-ink/80">{p.flowLabel}</td>
+                    <td class="py-6 pr-6 text-ink/80">{p.cut}</td>
+                    <td class="py-6 pr-6 text-ink/80">{p.moments.slice(0, 2).join(', ')}</td>
+                    <td class="py-6 text-right font-medium tabular-nums text-wine">{formatPrice(p.price)}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <OrderSection title="Tu as trouvé la tienne ?" />
+</Layout>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const cards = document.querySelectorAll<HTMLElement>('#grid [data-flow]');
+  buttons.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const f = btn.dataset.filter;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      cards.forEach((c) => {
+        c.hidden = f !== 'all' && c.dataset.flow !== f;
+      });
+    }),
+  );
+</script>

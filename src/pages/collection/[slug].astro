@@ -1,0 +1,278 @@
+---
+import { Image } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import OrderSection from '../../components/OrderSection.astro';
+import { products, sizes, type Product } from '../../data/products';
+import { site, formatPrice, orderMailto, link } from '../../data/site';
+
+export function getStaticPaths() {
+  return products.map((product) => ({ params: { slug: product.slug }, props: { product } }));
+}
+
+interface Props {
+  product: Product;
+}
+const { product } = Astro.props;
+const others = products.filter((p) => p.slug !== product.slug);
+const url = new URL(link(`/collection/${product.slug}`), Astro.site).toString();
+
+const productLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: `${product.name} — ${product.type} ${product.flowLabel}`,
+  description: product.lede,
+  brand: { '@type': 'Brand', name: 'Lunira' },
+  category: 'Culotte menstruelle',
+  url,
+  image: product.images.map((i) => new URL(i.src.src, Astro.site).toString()),
+  offers: {
+    '@type': 'Offer',
+    priceCurrency: 'MGA',
+    price: product.price,
+    availability: 'https://schema.org/InStock',
+    url,
+    areaServed: 'MG',
+    seller: { '@type': 'Organization', name: 'Lunira' },
+  },
+};
+const breadcrumb = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Accueil', item: new URL(link('/'), Astro.site).toString() },
+    { '@type': 'ListItem', position: 2, name: 'Collection', item: new URL(link('/collection'), Astro.site).toString() },
+    { '@type': 'ListItem', position: 3, name: product.name, item: url },
+  ],
+};
+
+const details = [
+  {
+    title: 'Conception',
+    body: 'Trois couches invisibles : une matière douce au contact de la peau qui reste sèche, un cœur absorbant intégré, et une barrière anti-fuite respirante. Aucune épaisseur visible sous les vêtements.',
+  },
+  {
+    title: 'Entretien',
+    body: 'Rince-la à l’eau froide après usage, puis lave-la à la main ou en machine à 30 °C, sans adoucissant. Laisse-la sécher à l’air libre, à l’ombre. Pas de sèche-linge, pas de repassage.',
+  },
+  {
+    title: 'Taille',
+    body: `Choisis ta taille de culotte habituelle. Un doute entre deux tailles ? Appelle-nous au ${site.phoneDisplay} : on te conseille avant de valider ta commande.`,
+  },
+  {
+    title: 'Commande et livraison',
+    body: `Commande par téléphone, par e-mail ou sur Facebook. Nous confirmons ta commande avec toi et organisons ensemble la livraison à Madagascar.`,
+  },
+];
+---
+
+<Layout
+  title={`${product.name} — Culotte menstruelle ${product.flowLabel} · Lunira`}
+  description={`${product.name}, culotte menstruelle Lunira pour flux ${product.flowLabel.toLowerCase()}. ${product.cut}. ${formatPrice(product.price)}. Commande-la à Madagascar par téléphone, e-mail ou Facebook.`}
+  image={product.images[0].src}
+  type="product"
+  jsonLd={[productLd, breadcrumb]}
+>
+  <section class="bg-ivory">
+    <div class="mx-auto grid max-w-[1440px] gap-12 px-5 pb-24 pt-28 md:px-10 md:pt-36 lg:grid-cols-12 lg:gap-10">
+      <!-- Galerie -->
+      <div class="lg:col-span-7">
+        <nav aria-label="Fil d’Ariane" class="mb-8 text-xs text-ink/50">
+          <a href={link('/')} class="link-line">Accueil</a><span class="mx-2">/</span><a href={link('/collection')} class="link-line">Collection</a><span class="mx-2">/</span><span aria-current="page">{product.name}</span>
+        </nav>
+        <div class="relative overflow-hidden rounded-[6px] bg-cream">
+          {
+            product.images.map((img, i) => (
+              <Image
+                src={img.src}
+                alt={img.alt}
+                widths={[640, 960, 1280]}
+                sizes="(min-width: 1024px) 56vw, 92vw"
+                data-slide={i}
+                class:list={['aspect-[4/5] w-full object-cover transition-opacity duration-700', i === 0 ? 'relative opacity-100' : 'absolute inset-0 opacity-0']}
+                loading={i === 0 ? 'eager' : 'lazy'}
+                fetchpriority={i === 0 ? 'high' : undefined}
+              />
+            ))
+          }
+          <span class="absolute left-5 top-5 rounded-[3px] bg-ivory/95 px-3.5 py-2 text-[0.66rem] font-semibold uppercase tracking-[0.2em] text-wine">{product.flowLabel}</span>
+        </div>
+        {
+          product.images.length > 1 && (
+            <div class="mt-4 grid grid-cols-6 gap-3" role="group" aria-label="Choisir une photo">
+              {product.images.map((img, i) => (
+                <button
+                  type="button"
+                  data-thumb={i}
+                  aria-label={`Afficher la photo ${i + 1}`}
+                  aria-pressed={i === 0 ? 'true' : 'false'}
+                  class="overflow-hidden rounded-[4px] opacity-55 ring-1 ring-transparent transition-all duration-500 hover:opacity-100 aria-pressed:opacity-100 aria-pressed:ring-wine"
+                >
+                  <Image src={img.src} alt="" width={160} class="aspect-square w-full object-cover" />
+                </button>
+              ))}
+            </div>
+          )
+        }
+      </div>
+
+      <!-- Infos et commande -->
+      <div class="lg:col-span-5">
+        <div class="lg:sticky lg:top-32 lg:pt-14">
+          <p class="eyebrow text-bordeaux">{product.kicker}</p>
+          <h1 class="display mt-6 text-[4rem] text-wine sm:text-[5rem]">{product.name}</h1>
+          <p class="mt-3 text-sm text-ink/60">{product.type} · {product.flowLabel}</p>
+          <p class="mt-8 text-2xl font-medium tabular-nums text-wine">{formatPrice(product.price)}</p>
+          <p class="mt-8 text-lg leading-relaxed text-ink/75">{product.lede}</p>
+
+          <form id="order-form" class="mt-10" data-model={product.name} data-email={site.email}>
+            <fieldset>
+              <legend class="flex w-full items-center justify-between text-sm font-semibold text-wine">
+                Taille <span class="text-xs font-normal text-ink/50">Ta taille de culotte habituelle</span>
+              </legend>
+              <div class="mt-4 grid grid-cols-5 gap-2">
+                {
+                  sizes.map((s, i) => (
+                    <label class="cursor-pointer">
+                      <input type="radio" name="size" value={s} class="peer sr-only" checked={i === 1} />
+                      <span class="flex h-12 items-center justify-center rounded-full border border-wine/20 text-sm font-medium text-wine transition-colors duration-300 peer-checked:border-wine peer-checked:bg-wine peer-checked:text-sand peer-focus-visible:outline peer-focus-visible:outline-1 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-bordeaux hover:border-wine">
+                        {s}
+                      </span>
+                    </label>
+                  ))
+                }
+              </div>
+            </fieldset>
+
+            <div class="mt-6 flex items-center gap-4">
+              <span class="text-sm font-semibold text-wine" id="qty-label">Quantité</span>
+              <div class="flex items-center rounded-full border border-wine/20" role="group" aria-labelledby="qty-label">
+                <button type="button" data-qty="-1" class="h-11 w-11 text-lg text-wine" aria-label="Diminuer la quantité">−</button>
+                <output id="qty" class="w-8 text-center tabular-nums text-wine" aria-live="polite">1</output>
+                <button type="button" data-qty="1" class="h-11 w-11 text-lg text-wine" aria-label="Augmenter la quantité">+</button>
+              </div>
+              <span id="total" class="ml-auto text-sm tabular-nums text-ink/60" data-price={product.price}>{formatPrice(product.price)}</span>
+            </div>
+
+            <a id="order-mail" href={orderMailto(product.name, 'S', 1)} class="btn-primary mt-8 w-full">
+              Commander ma culotte
+              <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </a>
+            <div class="mt-3 grid grid-cols-2 gap-3">
+              <a href={site.phoneHref} class="btn-ghost w-full px-4 text-wine">Appeler</a>
+              <a href={site.messenger} target="_blank" rel="noopener" class="btn-ghost w-full px-4 text-wine">Messenger</a>
+            </div>
+            <p class="mt-5 text-center text-xs leading-relaxed text-ink/50">
+              Un e-mail prérempli s’ouvre avec ton modèle et ta taille. Nous te recontactons pour confirmer et organiser la livraison.
+            </p>
+          </form>
+
+          <div class="mt-12">
+            {
+              details.map((d) => (
+                <details class="group border-t border-wine/15 last:border-b">
+                  <summary class="flex cursor-pointer list-none items-center justify-between py-5 text-sm font-semibold text-wine [&::-webkit-details-marker]:hidden">
+                    {d.title}
+                    <span class="relative h-3 w-3" aria-hidden="true">
+                      <span class="absolute left-0 top-1/2 h-px w-3 bg-current" />
+                      <span class="absolute left-1/2 top-0 h-3 w-px bg-current transition-transform duration-500 group-open:rotate-90" />
+                    </span>
+                  </summary>
+                  <p class="pb-6 text-sm leading-relaxed text-ink/70">{d.body}</p>
+                </details>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Récit -->
+  <section class="bg-wine text-sand">
+    <div class="mx-auto grid max-w-[1440px] gap-16 px-5 py-28 md:px-10 md:py-40 lg:grid-cols-12 lg:gap-10">
+      <div class="lg:col-span-6">
+        <p class="eyebrow text-sand/55" data-reveal>{product.name}</p>
+        <h2 class="display mt-8 text-[3rem] sm:text-[4rem] lg:text-[4.8rem]" data-reveal style="--d:.08s">{product.headline}</h2>
+      </div>
+      <div class="space-y-6 self-end text-lg leading-relaxed text-sand/75 lg:col-span-5 lg:col-start-8">
+        {product.story.map((s) => <p data-reveal>{s}</p>)}
+        <ul class="flex flex-wrap gap-2 pt-6" data-reveal>
+          {product.moments.map((m) => <li class="rounded-full border border-sand/25 px-4 py-2 text-xs tracking-wide text-sand/85">{m}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Autres modèles -->
+  <section class="bg-cream">
+    <div class="mx-auto max-w-[1440px] px-5 py-28 md:px-10 md:py-36">
+      <div class="flex items-end justify-between gap-6">
+        <h2 class="display text-[2.6rem] text-wine sm:text-[3.4rem]" data-reveal>Tu aimeras aussi.</h2>
+        <a href={link('/collection')} class="link-line pb-1 text-sm font-semibold uppercase tracking-[0.18em] text-wine" data-reveal>Toute la collection</a>
+      </div>
+      <div class="mt-16 grid gap-x-8 gap-y-16 sm:grid-cols-2">
+        {others.map((p, i) => <ProductCard product={p} index={i} />)}
+      </div>
+    </div>
+  </section>
+
+  <OrderSection title={`Prête pour ${product.name} ?`} />
+</Layout>
+
+<script>
+  // Galerie
+  const slides = document.querySelectorAll<HTMLElement>('[data-slide]');
+  const thumbs = document.querySelectorAll<HTMLButtonElement>('[data-thumb]');
+  thumbs.forEach((t) =>
+    t.addEventListener('click', () => {
+      const i = Number(t.dataset.thumb);
+      slides.forEach((s) => {
+        const on = Number(s.dataset.slide) === i;
+        s.classList.toggle('opacity-100', on);
+        s.classList.toggle('opacity-0', !on);
+      });
+      thumbs.forEach((b) => b.setAttribute('aria-pressed', String(b === t)));
+    }),
+  );
+
+  // Commande : taille + quantité -> e-mail prérempli
+  const form = document.getElementById('order-form') as HTMLFormElement | null;
+  if (form) {
+    const model = form.dataset.model!;
+    const email = form.dataset.email!;
+    const mail = document.getElementById('order-mail') as HTMLAnchorElement;
+    const qtyEl = document.getElementById('qty')!;
+    const totalEl = document.getElementById('total')!;
+    const price = Number(totalEl.dataset.price);
+    let qty = 1;
+
+    const fmt = (n: number) => 'Ar ' + n.toLocaleString('fr-FR').replace(/ | /g, ' ');
+    const update = () => {
+      const size = (form.querySelector('input[name="size"]:checked') as HTMLInputElement)?.value ?? '';
+      qtyEl.textContent = String(qty);
+      totalEl.textContent = fmt(price * qty);
+      const subject = `Commande Lunira — ${model}`;
+      const body = [
+        'Bonjour Lunira,',
+        '',
+        `Je souhaite commander ${qty} culotte${qty > 1 ? 's' : ''} ${model}, taille ${size} (${fmt(price * qty)}).`,
+        '',
+        'Mon nom :',
+        'Ma ville / mon quartier :',
+        'Mon numéro de téléphone :',
+        '',
+        'Merci !',
+      ].join('\n');
+      mail.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    };
+    form.addEventListener('change', update);
+    form.querySelectorAll<HTMLButtonElement>('[data-qty]').forEach((b) =>
+      b.addEventListener('click', () => {
+        qty = Math.min(10, Math.max(1, qty + Number(b.dataset.qty)));
+        update();
+      }),
+    );
+    update();
+  }
+</script>
